@@ -49,7 +49,7 @@ if [ -z "$VMLINUZ" ]; then
     for candidate in /boot/vmlinuz-${KVER_HOST} /boot/vmlinuz; do
         if [ -f "$candidate" ]; then
             mkdir -p "$(dirname "$VMLINUZ_CACHED")"
-            if echo '19950617123' | sudo -S sh -c "cp '$candidate' '$VMLINUZ_CACHED' && chmod 644 '$VMLINUZ_CACHED'" 2>/dev/null; then
+            if sudo sh -c "cp '$candidate' '$VMLINUZ_CACHED' && chmod 644 '$VMLINUZ_CACHED'" 2>/dev/null; then
                 VMLINUZ="$VMLINUZ_CACHED"
                 echo "[build] Copied host kernel via sudo: $KVER_HOST"
                 break
