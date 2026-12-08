@@ -1920,8 +1920,8 @@ const PAGE_HOME: &[BrLine] = &[
     BrLine { kind: K_H1,   text: "PinguBrowser",                                       link: -1 },
     BrLine { kind: K_NOTE, text: "Pure-Rust reader browser . from-scratch TLS . RFI-IRFOS", link: -1 },
     BrLine { kind: K_SPACE,text: "",                                                   link: -1 },
-    BrLine { kind: K_P,    text: "Type a hostname to visit it, or type words to search",link: -1 },
-    BrLine { kind: K_P,    text: "Google - all over our own TCP/IP + TLS 1.3 stack.",  link: -1 },
+    BrLine { kind: K_P,    text: "Type a hostname to visit it over our own",link: -1 },
+    BrLine { kind: K_P,    text: "TCP/IP + TLS 1.3 stack.",  link: -1 },
     BrLine { kind: K_SPACE,text: "",                                                   link: -1 },
     BrLine { kind: K_H2,   text: "Bookmarks",                                          link: -1 },
     BrLine { kind: K_LINK, text: "About this OS",                                      link: 1 },
@@ -2378,7 +2378,8 @@ fn url_decode(s: &str) -> String {
 
 impl Browser {
     pub fn new() -> Self {
-        const HOME: &[u8] = b"google.com/search?q=rusty+penguin+os";
+        // Local start page: no network or certificate needed on first open.
+        const HOME: &[u8] = b"rustypenguin://home";
         let mut url = [0u8; 128];
         url[..HOME.len()].copy_from_slice(HOME);
         Browser {

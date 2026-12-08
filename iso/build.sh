@@ -350,6 +350,9 @@ DOOM_ASSETS="$ISO_DIR/doom-assets"
 if [ -f "$DOOM_ASSETS/fbdoom" ] && [ -f "$DOOM_ASSETS/doom1.wad" ]; then
     cp "$DOOM_ASSETS/fbdoom"    "$BARE_INITRAMFS_DIR/bin/fbdoom"
     cp "$DOOM_ASSETS/doom1.wad" "$BARE_INITRAMFS_DIR/doom1.wad"
+    # fbDOOM without arguments searches /mnt/ for an IWAD (see build-real-doom.sh).
+    mkdir -p "$BARE_INITRAMFS_DIR/mnt"
+    cp "$DOOM_ASSETS/doom1.wad" "$BARE_INITRAMFS_DIR/mnt/DOOM1.WAD"
     # Dynamic linker + libc — source from the host system (same version used
     # when fbdoom was built; known present on any standard x86-64 Linux host).
     mkdir -p "$BARE_INITRAMFS_DIR/lib64"

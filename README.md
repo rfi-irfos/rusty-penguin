@@ -29,6 +29,9 @@ our own framebuffer — no browser, no Linux, no external codec. It now ships as
 windowed **Media Player** app on the desktop (press **V** for a Windows-Media-Player-style
 plasma visualizer). See [docs/META_VIDEO.md](docs/META_VIDEO.md).*
 
+*Note: the clip itself (`iso/assets/meta.rpv`) is not part of the repository. Generate it with
+`scripts/make_meta_video.sh` before building, otherwise the Media Player reports it as missing.*
+
 **Rusty Penguin is a complete operating system written from scratch in pure Rust —
 its own bootloader, kernel, drivers, window manager and apps, with no Linux kernel
 and no libc underneath. The goal: a daily-driver desktop OS you can install in
@@ -52,10 +55,11 @@ Preinstalled: `albert` · `ternlang` · `albert-cli` · `ternlang-mcp`
 *The desktop with the start menu open — the dingir button, the flyout category
 menu (System expanded), and the native browser on `rustypenguin://home`, over the
 deep "Nebula" wallpaper. The browser is real: point it at any host and it
-fetches live over the from-scratch TCP/IP + TLS 1.3 stack — on boot it even
-[googles the OS itself](docs/screenshots/rusty-penguin-googling-itself.png), pulling
-`google.com/search?q=rusty+penguin+os` over our own TLS with no X11, no Wayland, no
-libc and no Linux kernel underneath.*
+fetches live over the from-scratch TCP/IP + TLS 1.3 stack, with no X11, no Wayland,
+no libc and no Linux kernel underneath. An earlier build
+[googled the OS itself](docs/screenshots/rusty-penguin-googling-itself.png); Google's
+current certificate chain needs ECDSA P-384, which we have not implemented yet, so
+that request is rejected today.*
 
 ---
 
@@ -148,6 +152,9 @@ velocity equals completion.
 
 ## Honest status
 
+_Last re-checked 2026-12-08 in QEMU (bare-metal track only): build, boot, networking, terminal,
+several windows, image viewer and screenshot work. Rows not named here were not re-tested on that date._
+
 ### The OS (bare-metal pure-Rust kernel — the product)
 | Component | Status |
 |---|---|
@@ -169,11 +176,11 @@ velocity equals completion.
 | **Clock: live time + stopwatch + timer + world clocks** | ✅ QEMU-verified |
 | **NIC drivers: RTL8139, Intel e1000/i219, Realtek r8169** | ✅ ~95% laptop coverage |
 | **TCP/IP stack: ARP/ICMP/UDP/DHCP/DNS/TCP/HTTP** | ✅ fetches real internet |
-| **TLS 1.3 client + X.509 certificate-chain validation (from scratch)** | ✅ real HTTPS verified to embedded CA roots (GTS R1 / ISRG X1) — no longer MITM-able, QEMU-verified vs live web |
+| **TLS 1.3 client + X.509 certificate-chain validation (from scratch)** | ⚠️ chains using RSA or ECDSA P-256 with SHA-256, anchored at GTS R1 / ISRG X1. ECDSA P-384 / SHA-384 is missing, so such sites (currently google.com) are rejected |
 | **Live web browser — type host → real page** | ✅ http + https, redirects, security lock indicator + back/forward history |
 | `fetch`, `wget` terminal commands | ✅ |
 | Linux ABI layer (static + dynamic glibc binaries) | ✅ Bricks 1–5 done |
-| **id Software's real DOOM (fbDOOM) on the pure-Rust kernel via the Linux ABI** | ✅ boots + renders, QEMU-verified |
+| **id Software's real DOOM (fbDOOM) on the pure-Rust kernel via the Linux ABI** | ⚠️ loads and runs; started from the desktop (Ctrl+F), the desktop currently paints over most of the picture |
 | **Preemptive multitasking + per-process address spaces (CR3) + ring-3 isolation** | ✅ scheduler foundation, QEMU-verified |
 | **Hung-app isolation + watchdog force-quit (a wedged process can't freeze the system; it gets reaped)** | ✅ QEMU-verified behind flags |
 | **Multi-process windowed apps (real ELF processes → isolated offscreen surfaces → compositor → on-screen windows; two apps at once; hung app force-quit)** | ✅ pipeline proven + screenshot-verified behind flags |
